@@ -1,0 +1,69 @@
+@model ProductionManagement.Controllers.DashboardSummary
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<h1 class="mb-4">Панель управления производством</h1>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Продукты</h6>
+                <h2>@Model.ProductsCount</h2>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-sm btn-outline-primary">Открыть</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Материалы</h6>
+                <h2>@Model.MaterialsCount</h2>
+                <span class="badge text-bg-warning">Низкий запас: @Model.LowStockMaterials</span>
+                <div class="mt-2"><a asp-controller="Materials" asp-action="Index" class="btn btn-sm btn-outline-primary">Открыть</a></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Активные линии</h6>
+                <h2>@Model.ActiveLines</h2>
+                <a asp-controller="Lines" asp-action="Index" class="btn btn-sm btn-outline-primary">Открыть</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    <div class="col">
+        <div class="card border-secondary">
+            <div class="card-body">
+                <h6 class="text-muted">Заказы: ожидают</h6>
+                <h3>@Model.PendingOrders</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card border-primary">
+            <div class="card-body">
+                <h6 class="text-muted">В работе</h6>
+                <h3>@Model.InProgressOrders</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Выполнены</h6>
+                <h3>@Model.CompletedOrders</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-controller="Orders" asp-action="Create" class="btn btn-primary">+ Новый заказ</a>
+    <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary">Все заказы</a>
+</div>

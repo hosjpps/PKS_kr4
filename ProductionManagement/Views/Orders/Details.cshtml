@@ -1,0 +1,78 @@
+@model ProductionManagement.Models.WorkOrder
+@using ProductionManagement.Models
+@{ ViewData["Title"] = $"Заказ #{Model.Id}"; }
+
+<nav class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">← К заказам</a>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1>Заказ #@Model.Id</h1>
+        <p class="text-muted">@Model.Product?.Name × @Model.Quantity на линии @(Model.ProductionLine?.Name ?? "—")</p>
+    </div>
+    <span class="badge @StatusDisplay.ForOrderBadge(Model.Status) fs-6">@StatusDisplay.ForOrder(Model.Status)</span>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-4">Плановая дата начала</dt><dd class="col-sm-8">@Model.StartDate.ToLocalTime().ToString("g")</dd>
+    <dt class="col-sm-4">Расчётная дата завершения</dt><dd class="col-sm-8">@Model.EstimatedEndDate.ToLocalTime().ToString("g")</dd>
+    <dt class="col-sm-4">Прогресс</dt>
+    <dd class="col-sm-8">
+        <div class="d-flex align-items-center gap-2">
+            <div class="progress flex-grow-1" role="progressbar" style="height: 1.25rem;">
+                <div class="progress-bar @(Model.ProgressPercent >= 100 ? "bg-success" : "bg-primary")" style="width:@Model.ProgressPercent%"></div>
+            </div>
+            <span class="fw-bold" style="min-width:48px;text-align:right;">@Model.ProgressPercent%</span>
+        </div>
+    </dd>
+</dl>
+
+@if (Model.Status == WorkOrderStatus.InProgress)
+{
+    <form asp-action="Progress" asp-route-id="@Model.Id" method="post" class="row g-2 mb-3">
+        @Html.AntiForgeryToken()
+        <div class="col-auto">
+            <input type="number" name="percent" min="0" max="100" value="@Model.ProgressPercent" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Обновить прогресс</button>
+        </div>
+    </form>
+}
+
+@if (Model.Status is WorkOrderStatus.Pending or WorkOrderStatus.InProgress)
+{
+    <form asp-action="Reschedule" asp-route-id="@Model.Id" method="post" class="row g-2 mb-3">
+        @Html.AntiForgeryToken()
+        <div class="col-auto">
+            <input type="datetime-local" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Перенести</button>
+        </div>
+    </form>
+}
+
+<h4>Расчёт по материалам</h4>
+@if (Model.Product is { Materials.Count: > 0 })
+{
+    <table class="table">
+        <thead><tr><th>Материал</th><th class="text-end">На единицу</th><th class="text-end">Всего</th><th>Ед.</th></tr></thead>
+        <tbody>
+            @foreach (var pm in Model.Product.Materials)
+            {
+                <tr>
+                    <td>@pm.Material?.Name</td>
+                    <td class="text-end">@pm.QuantityNeeded.ToString("N3")</td>
+                    <td class="text-end">@((pm.QuantityNeeded * Model.Quantity).ToString("N3"))</td>
+                    <td>@pm.Material?.UnitOfMeasure</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">У продукта не привязано материалов.</p>
+}

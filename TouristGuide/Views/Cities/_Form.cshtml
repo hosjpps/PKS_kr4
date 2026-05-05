@@ -1,0 +1,41 @@
+@model City
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Region" class="form-label"></label>
+        <input asp-for="Region" class="form-control" />
+        <span asp-validation-for="Region" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Population" class="form-label"></label>
+        <input asp-for="Population" class="form-control" />
+        <span asp-validation-for="Population" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="ShortDescription" class="form-label"></label>
+        <input asp-for="ShortDescription" class="form-control" />
+        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PhotoUrl" class="form-label"></label>
+        <input asp-for="PhotoUrl" class="form-control" placeholder="/images/cities/example.jpg" />
+        <span asp-validation-for="PhotoUrl" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CoatOfArmsUrl" class="form-label"></label>
+        <input asp-for="CoatOfArmsUrl" class="form-control" placeholder="/images/coats/example.png" />
+        <span asp-validation-for="CoatOfArmsUrl" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="History" class="form-label"></label>
+        <textarea asp-for="History" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="History" class="text-danger small"></span>
+    </div>
+</div>

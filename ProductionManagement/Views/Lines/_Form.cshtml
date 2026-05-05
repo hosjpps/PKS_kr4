@@ -1,0 +1,24 @@
+@model ProductionManagement.Models.ProductionLine
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            <option value="Active">Active</option>
+            <option value="Stopped">Stopped</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="EfficiencyFactor" class="form-label"></label>
+        <input asp-for="EfficiencyFactor" class="form-control" />
+        <span asp-validation-for="EfficiencyFactor" class="text-danger small"></span>
+    </div>
+</div>

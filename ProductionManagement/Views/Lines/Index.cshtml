@@ -1,0 +1,132 @@
+@model IEnumerable<ProductionManagement.Models.ProductionLine>
+@using ProductionManagement.Models
+@{
+    ViewData["Title"] = "Производственные линии";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="m-0">Производственные линии</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Добавить линию</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Линии не настроены.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-lg-2 g-3">
+    @foreach (var line in Model)
+    {
+        var isActive = line.Status == ProductionLineStatus.Active;
+        var hasCurrent = line.CurrentWorkOrder is not null;
+        var queue = line.AssignedWorkOrders
+            .Where(w => w.Id != line.CurrentWorkOrderId
+                        && w.Status != WorkOrderStatus.Completed
+                        && w.Status != WorkOrderStatus.Cancelled)
+            .OrderBy(w => w.StartDate)
+            .ToList();
+        var nextPending = queue.FirstOrDefault(w => w.Status == WorkOrderStatus.Pending);
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-white border-bottom-0 pb-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="m-0">@line.Name</h4>
+                        <span class="badge fs-6 @(isActive ? "text-bg-success" : "text-bg-secondary")">
+                            @StatusDisplay.ForLine(line.Status)
+                        </span>
+                    </div>
+                    <div class="text-muted small mt-1">
+                        Эффективность: <strong>@line.EfficiencyFactor.ToString("F2", inv)</strong>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small mb-2">Текущий заказ</h6>
+                    @if (hasCurrent)
+                    {
+                        var cur = line.CurrentWorkOrder!;
+                        var prog = cur.ProgressPercent;
+                        <div class="mb-2">
+                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@cur.Id" class="text-decoration-none">
+                                <strong>#@cur.Id</strong> · @cur.Product?.Name × @cur.Quantity
+                            </a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="progress flex-grow-1" role="progressbar" aria-valuenow="@prog" aria-valuemin="0" aria-valuemax="100" style="height: 1.25rem;">
+                                <div class="progress-bar @(prog >= 100 ? "bg-success" : "bg-primary")" style="width:@prog%"></div>
+                            </div>
+                            <span class="fw-bold" style="min-width:42px;text-align:right;">@prog%</span>
+                        </div>
+                        <div class="text-muted small">
+                            Завершение: @cur.EstimatedEndDate.ToLocalTime().ToString("g")
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Линия свободна.</p>
+                    }
+
+                    <hr class="my-3" />
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="text-uppercase text-muted small m-0">Очередь · @queue.Count</h6>
+                        @if (isActive && !hasCurrent && nextPending is not null)
+                        {
+                            <form asp-action="StartNext" asp-route-id="@line.Id" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-success">▶ Запустить #@nextPending.Id</button>
+                            </form>
+                        }
+                    </div>
+
+                    @if (queue.Any())
+                    {
+                        <ul class="list-unstyled small mb-0">
+                        @foreach (var w in queue)
+                        {
+                            <li class="mb-1">
+                                <span class="badge @StatusDisplay.ForOrderBadge(w.Status)">@StatusDisplay.ForOrder(w.Status)</span>
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@w.Id" class="text-decoration-none">#@w.Id</a>
+                                — @w.Product?.Name × @w.Quantity
+                                <span class="text-muted">· до @w.EstimatedEndDate.ToLocalTime().ToString("g")</span>
+                            </li>
+                        }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Очередь пуста.</p>
+                    }
+                </div>
+
+                <div class="card-footer bg-white d-flex flex-wrap gap-2 align-items-center">
+                    <form asp-action="Toggle" asp-route-id="@line.Id" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn btn-sm @(isActive ? "btn-outline-danger" : "btn-outline-success")"
+                                @(isActive && hasCurrent ? "disabled" : null)
+                                title="@(isActive && hasCurrent ? "Идёт заказ — нельзя останавливать" : "")">
+                            @(isActive ? "Остановить" : "Запустить линию")
+                        </button>
+                    </form>
+                    <form asp-action="SetEfficiency" asp-route-id="@line.Id" method="post" class="d-flex align-items-center gap-1 m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="number" name="efficiency" min="0.5" max="2.0" step="0.05"
+                               value="@line.EfficiencyFactor.ToString("F2", inv)"
+                               class="form-control form-control-sm" style="width:80px" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Эфф-ть</button>
+                    </form>
+                    <a asp-action="Edit" asp-route-id="@line.Id" class="btn btn-sm btn-outline-secondary ms-auto">Изменить</a>
+                    <form asp-action="Delete" asp-route-id="@line.Id" method="post" class="m-0" onsubmit="return confirm('Удалить линию?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger">×</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}

@@ -1,0 +1,15 @@
+@using System.Diagnostics
+@{
+    ViewData["Title"] = "Ошибка";
+    var requestId = Activity.Current?.Id ?? Context.TraceIdentifier;
+}
+
+<h1 class="text-danger">Произошла ошибка</h1>
+<h2 class="text-danger">При обработке вашего запроса возникла ошибка.</h2>
+
+@if (!string.IsNullOrEmpty(requestId))
+{
+    <p>
+        <strong>Request ID:</strong> <code>@requestId</code>
+    </p>
+}

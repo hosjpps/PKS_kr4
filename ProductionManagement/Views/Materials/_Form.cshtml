@@ -1,0 +1,26 @@
+@model ProductionManagement.Models.Material
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="UnitOfMeasure" class="form-label"></label>
+        <input asp-for="UnitOfMeasure" class="form-control" />
+        <span asp-validation-for="UnitOfMeasure" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Quantity" class="form-label"></label>
+        <input asp-for="Quantity" class="form-control" />
+        <span asp-validation-for="Quantity" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MinimalStock" class="form-label"></label>
+        <input asp-for="MinimalStock" class="form-control" />
+        <span asp-validation-for="MinimalStock" class="text-danger small"></span>
+    </div>
+</div>

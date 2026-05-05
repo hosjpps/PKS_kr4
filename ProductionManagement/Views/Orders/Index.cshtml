@@ -1,0 +1,88 @@
+@model IEnumerable<ProductionManagement.Models.WorkOrder>
+@using ProductionManagement.Models
+@{
+    ViewData["Title"] = "Заказы";
+    var status = ViewData["Status"] as string;
+    var date = ViewData["Date"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="m-0">Заказы</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Новый заказ</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-sm-3">
+        <select name="status" class="form-select">
+            <option value="">— любой статус —</option>
+            @foreach (var s in WorkOrderStatus.All)
+            {
+                if (s == status) {
+                    <option value="@s" selected>@StatusDisplay.ForOrder(s)</option>
+                } else {
+                    <option value="@s">@StatusDisplay.ForOrder(s)</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-sm-3">
+        <input type="date" name="date" value="@date" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Фильтр</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Заказов не найдено.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>№</th><th>Продукт</th><th>Кол-во</th><th>Линия</th>
+                <th>Статус</th><th>Срок</th><th>Прогресс</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var w in Model)
+        {
+            <tr>
+                <td>#@w.Id</td>
+                <td>@w.Product?.Name</td>
+                <td>@w.Quantity</td>
+                <td>@(w.ProductionLine?.Name ?? "—")</td>
+                <td><span class="badge @StatusDisplay.ForOrderBadge(w.Status)">@StatusDisplay.ForOrder(w.Status)</span></td>
+                <td>@w.EstimatedEndDate.ToLocalTime().ToString("g")</td>
+                <td style="min-width:160px;">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" role="progressbar" style="height: 1rem;">
+                            <div class="progress-bar @(w.ProgressPercent >= 100 ? "bg-success" : "bg-primary")" style="width:@w.ProgressPercent%"></div>
+                        </div>
+                        <span class="small text-muted" style="min-width:36px;text-align:right;">@w.ProgressPercent%</span>
+                    </div>
+                </td>
+                <td class="text-end" style="white-space:nowrap;">
+                    <a asp-action="Details" asp-route-id="@w.Id" class="btn btn-sm btn-outline-secondary">Детали</a>
+                    @if (w.Status == WorkOrderStatus.Pending)
+                    {
+                        <form asp-action="Start" asp-route-id="@w.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-success">Запустить</button>
+                        </form>
+                    }
+                    @if (w.Status is WorkOrderStatus.Pending or WorkOrderStatus.InProgress)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@w.Id" method="post" class="d-inline" onsubmit="return confirm('Отменить заказ?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Отменить</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,83 @@
+@model City
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<nav class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">← К списку городов</a>
+</nav>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-7">
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+        {
+            <img src="@Model.PhotoUrl" class="img-fluid rounded shadow-sm" alt="@Model.Name" />
+        }
+    </div>
+    <div class="col-md-5">
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <h1 class="m-0">@Model.Name</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.CoatOfArmsUrl))
+            {
+                <img src="@Model.CoatOfArmsUrl" alt="Герб @Model.Name" style="height:64px;" />
+            }
+        </div>
+        <dl class="row mb-0">
+            <dt class="col-sm-5">Регион</dt>
+            <dd class="col-sm-7">@Model.Region</dd>
+            <dt class="col-sm-5">Население</dt>
+            <dd class="col-sm-7">@Model.Population.ToString("N0")</dd>
+        </dl>
+        @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+        {
+            <p class="lead mt-3">@Model.ShortDescription</p>
+        }
+
+        <div class="mt-3 d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Изменить</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Удалить</a>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.History))
+{
+    <h3>История</h3>
+    <p>@Model.History</p>
+}
+
+<div class="d-flex align-items-center justify-content-between mt-4 mb-2">
+    <h3 class="m-0">Достопримечательности</h3>
+    <a asp-controller="Attractions" asp-action="Create" asp-route-cityId="@Model.Id" class="btn btn-sm btn-primary">+ Добавить</a>
+</div>
+
+@if (!Model.Attractions.Any())
+{
+    <p class="text-muted">У этого города пока нет добавленных достопримечательностей.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        @foreach (var a in Model.Attractions)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrWhiteSpace(a.PhotoUrl))
+                    {
+                        <img src="@a.PhotoUrl" class="card-img-top" style="height:180px;object-fit:cover;" alt="@a.Name" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@a.Name</h5>
+                        @if (!string.IsNullOrWhiteSpace(a.ShortDescription))
+                        {
+                            <p class="card-text">@a.ShortDescription</p>
+                        }
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-controller="Attractions" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,59 @@
+@model Attraction
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<nav class="mb-3">
+    <a asp-controller="Cities" asp-action="Details" asp-route-id="@Model.CityId" class="btn btn-sm btn-outline-secondary">
+        ← К городу @Model.City?.Name
+    </a>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+        {
+            <img src="@Model.PhotoUrl" class="img-fluid rounded shadow-sm" alt="@Model.Name" />
+        }
+    </div>
+    <div class="col-md-5">
+        <h1>@Model.Name</h1>
+        <p class="text-muted">Город: @Model.City?.Name</p>
+        @if (!string.IsNullOrWhiteSpace(Model.ShortDescription))
+        {
+            <p class="lead">@Model.ShortDescription</p>
+        }
+        <dl class="row">
+            @if (!string.IsNullOrWhiteSpace(Model.OpeningHours))
+            {
+                <dt class="col-sm-5">Часы работы</dt>
+                <dd class="col-sm-7">@Model.OpeningHours</dd>
+            }
+            <dt class="col-sm-5">Стоимость посещения</dt>
+            <dd class="col-sm-7">
+                @if (Model.AdmissionPrice is null)
+                {
+                    <span class="text-muted">не указана</span>
+                }
+                else if (Model.AdmissionPrice == 0)
+                {
+                    <span class="badge text-bg-success">Бесплатно</span>
+                }
+                else
+                {
+                    @Model.AdmissionPrice.Value.ToString("N0") <text> ₽</text>
+                }
+            </dd>
+        </dl>
+        <div class="mt-3 d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Изменить</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Удалить</a>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.History))
+{
+    <h3 class="mt-4">История</h3>
+    <p>@Model.History</p>
+}

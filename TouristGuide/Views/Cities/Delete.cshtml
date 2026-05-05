@@ -1,0 +1,25 @@
+@model City
+@{
+    ViewData["Title"] = $"Удаление: {Model.Name}";
+}
+
+<h1 class="mb-3 text-danger">Удалить город?</h1>
+
+<div class="alert alert-warning">
+    Вместе с городом будут удалены все связанные достопримечательности.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Название</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">Регион</dt>
+    <dd class="col-sm-9">@Model.Region</dd>
+    <dt class="col-sm-3">Население</dt>
+    <dd class="col-sm-9">@Model.Population.ToString("N0")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Отмена</a>
+</form>

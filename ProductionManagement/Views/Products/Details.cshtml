@@ -1,0 +1,49 @@
+@model ProductionManagement.Models.Product
+@{ ViewData["Title"] = Model.Name; }
+
+<nav class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">← К списку</a>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="text-muted">@(Model.Category ?? "Без категории") · @Model.ProductionTimePerUnit мин/шт · мин. запас @Model.MinimalStock</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Изменить</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <p>@Model.Description</p>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Specifications))
+{
+    <h4>Технические характеристики</h4>
+    <pre class="bg-light p-3 rounded">@Model.Specifications</pre>
+}
+
+<h4 class="mt-4">Необходимые материалы</h4>
+@if (!Model.Materials.Any())
+{
+    <p class="text-muted">Материалы не привязаны.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Материал</th><th class="text-end">Расход на ед.</th><th>Ед. изм.</th></tr></thead>
+        <tbody>
+            @foreach (var pm in Model.Materials)
+            {
+                <tr>
+                    <td>@pm.Material?.Name</td>
+                    <td class="text-end">@pm.QuantityNeeded.ToString("N3")</td>
+                    <td>@pm.Material?.UnitOfMeasure</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,44 @@
+@model ProductionManagement.Models.WorkOrder
+@{ ViewData["Title"] = "Новый заказ"; }
+
+<h1 class="mb-3">Новый заказ</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="ProductId" class="form-label"></label>
+            <select asp-for="ProductId" asp-items="ViewBag.Products" class="form-select">
+                <option value="">— выберите продукт —</option>
+            </select>
+            <span asp-validation-for="ProductId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Quantity" class="form-label"></label>
+            <input asp-for="Quantity" class="form-control" />
+            <span asp-validation-for="Quantity" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ProductionLineId" class="form-label"></label>
+            <select asp-for="ProductionLineId" asp-items="ViewBag.Lines" class="form-select">
+                <option value="">— без линии —</option>
+            </select>
+            <span asp-validation-for="ProductionLineId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="StartDate" class="form-label"></label>
+            <input asp-for="StartDate" type="datetime-local" class="form-control" value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")" />
+            <span asp-validation-for="StartDate" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3">Расчётная дата завершения и прогресс выставляются автоматически: «Время × Количество ÷ Эффективность линии».</p>
+
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Создать заказ</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+    </div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,70 @@
+@model ProductionManagement.Models.Product
+@{
+    var allMaterials = (IEnumerable<dynamic>)(ViewBag.AllMaterials ?? new object[0]);
+    var selected = (IDictionary<int, decimal>)(ViewBag.SelectedMaterials ?? new Dictionary<int, decimal>());
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Category" class="form-label"></label>
+        <input asp-for="Category" class="form-control" />
+        <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ProductionTimePerUnit" class="form-label"></label>
+        <input asp-for="ProductionTimePerUnit" class="form-control" />
+        <span asp-validation-for="ProductionTimePerUnit" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MinimalStock" class="form-label"></label>
+        <input asp-for="MinimalStock" class="form-control" />
+        <span asp-validation-for="MinimalStock" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="col-12">
+        <label asp-for="Specifications" class="form-label"></label>
+        <textarea asp-for="Specifications" class="form-control" rows="3" placeholder='{"ключ":"значение"}'></textarea>
+        <span asp-validation-for="Specifications" class="text-danger small"></span>
+    </div>
+</div>
+
+<h5 class="mt-4">Материалы для производства</h5>
+<p class="text-muted small">Введите расход на единицу продукта. 0 — материал не используется.</p>
+
+@if (!allMaterials.Any())
+{
+    <div class="alert alert-info">Сначала добавьте материалы в справочник.</div>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Материал</th><th style="width:160px;">Расход на ед.</th><th>Ед.</th></tr></thead>
+        <tbody>
+        @foreach (var m in allMaterials)
+        {
+            int mid = (int)m.Id;
+            decimal qty = selected.TryGetValue(mid, out var v) ? v : 0m;
+            <tr>
+                <td>@m.Name
+                    <input type="hidden" name="materialIds" value="@mid" />
+                </td>
+                <td>
+                    <input type="number" name="quantities" min="0" step="0.0001" value="@qty.ToString(inv)" class="form-control form-control-sm" />
+                </td>
+                <td>@m.UnitOfMeasure</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

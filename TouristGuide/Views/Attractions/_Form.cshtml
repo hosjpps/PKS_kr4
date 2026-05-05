@@ -1,0 +1,43 @@
+@model Attraction
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-5">
+        <label asp-for="CityId" class="form-label"></label>
+        <select asp-for="CityId" asp-items="ViewBag.Cities" class="form-select">
+            <option value="">— выберите город —</option>
+        </select>
+        <span asp-validation-for="CityId" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="ShortDescription" class="form-label"></label>
+        <input asp-for="ShortDescription" class="form-control" />
+        <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="OpeningHours" class="form-label"></label>
+        <input asp-for="OpeningHours" class="form-control" />
+        <span asp-validation-for="OpeningHours" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="AdmissionPrice" class="form-label"></label>
+        <input asp-for="AdmissionPrice" class="form-control" />
+        <span asp-validation-for="AdmissionPrice" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="PhotoUrl" class="form-label"></label>
+        <input asp-for="PhotoUrl" class="form-control" placeholder="/images/attractions/example.jpg" />
+        <span asp-validation-for="PhotoUrl" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="History" class="form-label"></label>
+        <textarea asp-for="History" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="History" class="text-danger small"></span>
+    </div>
+</div>

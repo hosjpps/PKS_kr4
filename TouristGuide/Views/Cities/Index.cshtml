@@ -1,0 +1,57 @@
+@model IEnumerable<City>
+@{
+    ViewData["Title"] = "Города";
+    var search = ViewData["Search"] as string;
+}
+
+<h1 class="mb-3">Города</h1>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-sm-6 col-md-4">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Поиск по названию города" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Найти</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(search))
+    {
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+    }
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @(string.IsNullOrWhiteSpace(search) ? "Пока нет ни одного города." : $"По запросу «{search}» ничего не найдено.")
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var city in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(city.PhotoUrl))
+                    {
+                        <img src="@city.PhotoUrl" class="card-img-top" style="height:200px;object-fit:cover;" alt="@city.Name" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title mb-1">@city.Name</h5>
+                        <div class="text-muted small mb-2">@city.Region · население @city.Population.ToString("N0")</div>
+                        @if (!string.IsNullOrWhiteSpace(city.ShortDescription))
+                        {
+                            <p class="card-text">@city.ShortDescription</p>
+                        }
+                    </div>
+                    <div class="card-footer bg-white d-flex gap-2">
+                        <a asp-action="Details" asp-route-id="@city.Id" class="btn btn-sm btn-primary">Подробнее</a>
+                        <a asp-action="Edit" asp-route-id="@city.Id" class="btn btn-sm btn-outline-secondary">Изменить</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
