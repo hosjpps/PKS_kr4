@@ -11,8 +11,13 @@ namespace ProductionManagement.Controllers.Api;
 public class OrdersApiController : ControllerBase
 {
     private readonly ProductionDbContext _db;
+    private readonly WorkOrderTicker _ticker;
 
-    public OrdersApiController(ProductionDbContext db) => _db = db;
+    public OrdersApiController(ProductionDbContext db, WorkOrderTicker ticker)
+    {
+        _db = db;
+        _ticker = ticker;
+    }
 
     public record OrderDto(int Id, int ProductId, string Product, int Quantity,
                            int? LineId, string? Line, string Status, int Progress,
@@ -30,6 +35,7 @@ public class OrdersApiController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<OrderDto>>> Get([FromQuery] string? status, [FromQuery] string? date)
     {
+        await _ticker.TickAsync();
         var query = _db.WorkOrders
             .AsNoTracking()
             .Include(w => w.Product)
@@ -81,6 +87,7 @@ public class OrdersApiController : ControllerBase
     [HttpGet("{id:int}/details")]
     public async Task<ActionResult<OrderDetailsDto>> GetDetails(int id)
     {
+        await _ticker.TickAsync();
         var order = await _db.WorkOrders
             .AsNoTracking()
             .Include(w => w.Product).ThenInclude(p => p!.Materials).ThenInclude(pm => pm.Material)

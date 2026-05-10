@@ -21,10 +21,16 @@
     <dd class="col-sm-8">
         <div class="d-flex align-items-center gap-2">
             <div class="progress flex-grow-1" role="progressbar" style="height: 1.25rem;">
-                <div class="progress-bar @(Model.ProgressPercent >= 100 ? "bg-success" : "bg-primary")" style="width:@Model.ProgressPercent%"></div>
+                <div class="progress-bar @(Model.ProgressPercent >= 100 ? "bg-success" : Model.Status == WorkOrderStatus.InProgress ? "bg-primary progress-bar-striped progress-bar-animated" : "bg-secondary")" style="width:@Model.ProgressPercent%"></div>
             </div>
             <span class="fw-bold" style="min-width:48px;text-align:right;">@Model.ProgressPercent%</span>
         </div>
+        @if (Model.Status == WorkOrderStatus.InProgress)
+        {
+            var remaining = Model.EstimatedEndDate - DateTime.UtcNow;
+            var remainingText = remaining.TotalSeconds <= 0 ? "вот-вот завершится" : $"осталось ~{(int)Math.Ceiling(remaining.TotalMinutes)} мин";
+            <div class="text-muted small mt-1">@remainingText</div>
+        }
     </dd>
 </dl>
 

@@ -13,6 +13,8 @@ builder.Services.AddDbContext<ProductionDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")
                       ?? "Data Source=production.db"));
 
+builder.Services.AddScoped<ProductionManagement.Services.WorkOrderTicker>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

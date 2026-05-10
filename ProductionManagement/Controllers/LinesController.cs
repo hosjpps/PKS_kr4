@@ -2,17 +2,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProductionManagement.Data;
 using ProductionManagement.Models;
+using ProductionManagement.Services;
 
 namespace ProductionManagement.Controllers;
 
 public class LinesController : Controller
 {
     private readonly ProductionDbContext _db;
+    private readonly WorkOrderTicker _ticker;
 
-    public LinesController(ProductionDbContext db) => _db = db;
+    public LinesController(ProductionDbContext db, WorkOrderTicker ticker)
+    {
+        _db = db;
+        _ticker = ticker;
+    }
 
     public async Task<IActionResult> Index()
     {
+        await _ticker.TickAsync();
         var lines = await _db.ProductionLines
             .AsNoTracking()
             .Include(l => l.CurrentWorkOrder).ThenInclude(w => w!.Product)
@@ -130,6 +137,10 @@ public class LinesController : Controller
         foreach (var pm in next.Product!.Materials)
             pm.Material!.Quantity -= pm.QuantityNeeded * next.Quantity;
 
+        var now = DateTime.UtcNow;
+        next.StartDate = now;
+        next.EstimatedEndDate = Services.ProductionCalculator.CalculateEndDate(
+            now, next.Quantity, next.Product!.ProductionTimePerUnit, line.EfficiencyFactor);
         next.Status = WorkOrderStatus.InProgress;
         next.ProgressPercent = 0;
         line.CurrentWorkOrderId = next.Id;

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProductionManagement.Data;
 using ProductionManagement.Models;
+using ProductionManagement.Services;
 
 namespace ProductionManagement.Controllers.Api;
 
@@ -10,8 +11,13 @@ namespace ProductionManagement.Controllers.Api;
 public class LinesApiController : ControllerBase
 {
     private readonly ProductionDbContext _db;
+    private readonly WorkOrderTicker _ticker;
 
-    public LinesApiController(ProductionDbContext db) => _db = db;
+    public LinesApiController(ProductionDbContext db, WorkOrderTicker ticker)
+    {
+        _db = db;
+        _ticker = ticker;
+    }
 
     public record LineDto(int Id, string Name, string Status, double Efficiency, int? CurrentWorkOrderId);
 
@@ -69,6 +75,7 @@ public class LinesApiController : ControllerBase
     [HttpGet("{id:int}/schedule")]
     public async Task<ActionResult<IEnumerable<ScheduleItemDto>>> GetSchedule(int id)
     {
+        await _ticker.TickAsync();
         var exists = await _db.ProductionLines.AnyAsync(l => l.Id == id);
         if (!exists) return NotFound();
 

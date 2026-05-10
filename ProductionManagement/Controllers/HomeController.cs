@@ -2,17 +2,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProductionManagement.Data;
 using ProductionManagement.Models;
+using ProductionManagement.Services;
 
 namespace ProductionManagement.Controllers;
 
 public class HomeController : Controller
 {
     private readonly ProductionDbContext _db;
+    private readonly WorkOrderTicker _ticker;
 
-    public HomeController(ProductionDbContext db) => _db = db;
+    public HomeController(ProductionDbContext db, WorkOrderTicker ticker)
+    {
+        _db = db;
+        _ticker = ticker;
+    }
 
     public async Task<IActionResult> Index()
     {
+        await _ticker.TickAsync();
         var summary = new DashboardSummary
         {
             ProductsCount      = await _db.Products.CountAsync(),

@@ -10,11 +10,17 @@ namespace ProductionManagement.Controllers;
 public class OrdersController : Controller
 {
     private readonly ProductionDbContext _db;
+    private readonly WorkOrderTicker _ticker;
 
-    public OrdersController(ProductionDbContext db) => _db = db;
+    public OrdersController(ProductionDbContext db, WorkOrderTicker ticker)
+    {
+        _db = db;
+        _ticker = ticker;
+    }
 
     public async Task<IActionResult> Index(string? status, DateTime? date)
     {
+        await _ticker.TickAsync();
         var query = _db.WorkOrders
             .AsNoTracking()
             .Include(w => w.Product)
@@ -43,6 +49,7 @@ public class OrdersController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
+        await _ticker.TickAsync();
         var order = await _db.WorkOrders
             .AsNoTracking()
             .Include(w => w.Product).ThenInclude(p => p!.Materials).ThenInclude(pm => pm.Material)
@@ -158,6 +165,10 @@ public class OrdersController : Controller
         foreach (var pm in order.Product!.Materials)
             pm.Material!.Quantity -= pm.QuantityNeeded * order.Quantity;
 
+        var now = DateTime.UtcNow;
+        order.StartDate = now;
+        order.EstimatedEndDate = ProductionCalculator.CalculateEndDate(
+            now, order.Quantity, order.Product!.ProductionTimePerUnit, order.ProductionLine.EfficiencyFactor);
         order.Status = WorkOrderStatus.InProgress;
         order.ProgressPercent = 0;
         order.ProductionLine.CurrentWorkOrderId = order.Id;

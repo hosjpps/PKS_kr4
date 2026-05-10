@@ -49,6 +49,8 @@ else
                     {
                         var cur = line.CurrentWorkOrder!;
                         var prog = cur.ProgressPercent;
+                        var remaining = cur.EstimatedEndDate - DateTime.UtcNow;
+                        var remainingText = remaining.TotalSeconds <= 0 ? "вот-вот завершится" : $"осталось ~{(int)Math.Ceiling(remaining.TotalMinutes)} мин";
                         <div class="mb-2">
                             <a asp-controller="Orders" asp-action="Details" asp-route-id="@cur.Id" class="text-decoration-none">
                                 <strong>#@cur.Id</strong> · @cur.Product?.Name × @cur.Quantity
@@ -56,12 +58,12 @@ else
                         </div>
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <div class="progress flex-grow-1" role="progressbar" aria-valuenow="@prog" aria-valuemin="0" aria-valuemax="100" style="height: 1.25rem;">
-                                <div class="progress-bar @(prog >= 100 ? "bg-success" : "bg-primary")" style="width:@prog%"></div>
+                                <div class="progress-bar @(prog >= 100 ? "bg-success" : "bg-primary progress-bar-striped progress-bar-animated")" style="width:@prog%"></div>
                             </div>
                             <span class="fw-bold" style="min-width:42px;text-align:right;">@prog%</span>
                         </div>
                         <div class="text-muted small">
-                            Завершение: @cur.EstimatedEndDate.ToLocalTime().ToString("g")
+                            Завершение: @cur.EstimatedEndDate.ToLocalTime().ToString("g") · @remainingText
                         </div>
                     }
                     else
